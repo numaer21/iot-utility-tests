@@ -37,7 +37,7 @@ Inputs to statistics and sorting are finite numeric arrays after R1/R2 checks. I
 | 9 | `celsiusToFahrenheit` | `src/conversion/temperatureUtils.js` | Should (R5) | Provide a consistent Fahrenheit display for operators who use it. |
 | 10 | `sortAscending` | `src/arrays/sortArrayUtils.js` | Should (R6) | Provide a numeric sorted view without changing raw reading order. |
 
-This final selection replaces the earlier tentative fahrenheitToCelsius choice with sum: average depends on sum, while Celsius-only sensor input does not require Fahrenheit input conversion. celsiusToFahrenheit remains selected for the display requirement.
+sum is selected because average depends on it. Celsius-only sensor input does not require fahrenheitToCelsius; celsiusToFahrenheit supports the Fahrenheit display requirement.
 
 ## Complete source inventory and prioritization
 
@@ -121,3 +121,7 @@ Exactly six source files contain direct test targets. The other 41 files receive
 Coverage deliberately includes all src/**/*.js files, including untested files. A percentage for this scope is not a claim that the entire library has been tested. GitHub Actions and Coveralls provide the executed results; the dependency audit warning is tracked separately in issue #1.
 
 These are implementation notes, not a student's final reflection or production-readiness verdict. The final LAB report needs the student's own explanation and judgment, supported by the actual test and issue evidence.
+
+## Recorded test-first result
+
+The expanded tests at commit `9d10c72012e7c349db88d27217a127663af66336` produced **112 passing and 26 failing** cases out of 138 in [GitHub Actions](https://github.com/numaer21/iot-utility-tests/actions/runs/46292180940). The four causes are tracked in issues #2–#5. The source fixes retain these expected outputs; no tests are skipped.

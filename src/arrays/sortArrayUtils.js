@@ -1,10 +1,15 @@
 /**
- * Sorts numbers in ascending order.
+ * @file sortArrayUtils.js
+ * Array ordering helpers. The selected sortAscending utility returns a copy.
+ */
+
+/**
+ * Returns a numerically ascending copy without changing the input array.
  * @param {number[]} arr - Input array.
  * @returns {number[]} Sorted array.
  */
 export function sortAscending(arr) {
-  return [...arr].sort();
+  return [...arr].sort((a, b) => a - b);
 }
 
 /**
