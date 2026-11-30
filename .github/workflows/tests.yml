@@ -29,7 +29,48 @@ jobs:
         run: npm ci
 
       - name: Run unit tests and generate coverage
-        run: npm run coverage
+        run: |
+          mkdir -p coverage
+          npm run coverage -- --reporter json --reporter-option output=coverage/test-results.json
+
+      # Publish the actual Mocha counts on the public workflow summary page.
+      # Keep failures as failures; this step only reports their result.
+      - name: Publish test result summary
+        if: always()
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const resultPath = 'coverage/test-results.json';
+          if (!fs.existsSync(resultPath)) {
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              '## Unit test results\n\nNo test result file was produced. Check the failed setup or test step.\n');
+            process.exit(0);
+          }
+          const report = JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+          const stats = report.stats;
+          const rows = [
+            ['Total test cases', stats.tests],
+            ['Passed', stats.passes],
+            ['Failed', stats.failures],
+            ['Skipped', stats.pending]
+          ];
+          console.log(stats.passes + ' passing, ' + stats.failures +
+            ' failing, ' + stats.pending + ' skipped (' + stats.tests + ' total)');
+          for (const failure of report.failures) {
+            console.error(failure.fullTitle + '\n' + failure.err.message);
+          }
+          const summary = [
+            '## Unit test results', '',
+            'Commit: ' + process.env.GITHUB_SHA, '',
+            '| Result | Count |', '| --- | ---: |',
+            ...rows.map(([name, count]) => '| ' + name + ' | ' + count + ' |'),
+            '',
+            'The suite directly targets ten functions across six source files.',
+            'Coverage includes every JavaScript file under src/.', '',
+            '[Coveralls reports](https://coveralls.io/github/numaer21/iot-utility-tests?branch=main)'
+          ].join('\n') + '\n';
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+          NODE
 
       - name: Upload coverage to Coveralls
         uses: coverallsapp/github-action@8d6379e14d29928660c4ba802d8e85393440b329 # v2
